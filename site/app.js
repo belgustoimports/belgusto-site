@@ -45,7 +45,7 @@ function chips(){
   $('#brandChips').innerHTML = brands.map(b => `<button class="chip" data-brand="${esc(b)}" aria-pressed="${state.brand===b}">${b==='All'?'All brands':esc(b)}</button>`).join('');
   const types = [['All','Everything'],['panettone','Panettone'],['pandoro','Pandoro']];
   $('#typeChips').innerHTML = types.map(([v,l]) => `<button class="chip" data-type="${v}" aria-pressed="${state.type===v}">${l}</button>`).join('');
-  $('#brandCards').innerHTML = brands.slice(1).map(b => `<button data-goto="${esc(b)}"><b>${esc(b)}</b><span>${esc(BRAND_NOTES[b] || 'Imported from Italy')} · ${PRODUCTS.filter(p=>p.brand===b).length} items</span></button>`).join('');
+  $('#brandCards').innerHTML = brands.slice(1).map(b => { const n = PRODUCTS.filter(p=>p.brand===b).length; return `<button data-goto="${esc(b)}"><b>${esc(b)}</b><span>${esc(BRAND_NOTES[b] || 'Imported from Italy')}</span><em>${n} item${n===1?'':'s'} →</em></button>`; }).join('');
 }
 function renderGrid(){
   let list = PRODUCTS.map((p,i) => ({...p, i}))
@@ -74,9 +74,8 @@ function renderGrid(){
       <div class="body">
         <span class="brand">${esc(p.brand)}</span>
         <h3><a href="#shop" data-view="${esc(p.id)}">${esc(p.name)}</a></h3>
-        <span class="size">${esc(p.size)}</span>
-        <div class="price">${money(p.price)}${p.compareAt>p.price ? `<s>${money(p.compareAt)}</s>` : ''}</div>
-        ${p.soldOut ? '<button class="btn btn-ghost" disabled>Sold out</button>' : `<button class="btn btn-wine" data-add="${esc(p.id)}">Add to cart</button>`}
+        <div class="row"><span class="size">${esc(p.size)}</span><span class="dots" aria-hidden="true"></span><span class="price">${p.compareAt>p.price ? `<s>${money(p.compareAt)}</s>` : ''}${money(p.price)}</span></div>
+        ${p.soldOut ? '<button class="add" disabled>Sold out</button>' : `<button class="add" data-add="${esc(p.id)}">Add to cart <span aria-hidden="true">+</span></button>`}
       </div>
     </article>`).join('');
 }
@@ -87,9 +86,30 @@ function renderGuide(){
     const items = PRODUCTS.filter(p => !p.soldOut && g.test(p));
     if (!items.length) return '';
     const from = Math.min(...items.map(p => p.price));
-    return `<button class="gift ${g.cls}" data-guide="${k}"><span class="gift-it">${esc(g.it)}</span><b>${esc(g.title)}</b><p>${esc(g.text)}</p>
-      <span class="meta"><span>${items.length} gift${items.length>1?'s':''} · from ${money(from)}</span><span>Shop these →</span></span></button>`;
+    const fan = [...items].sort((a,b) => (!!b.image - !!a.image)).slice(0,3).map(p => `<span class="f">${pic(p)}</span>`).join('');
+    return `<button class="tag tag-${k}" data-guide="${k}">
+      <span class="fan" aria-hidden="true">${fan}</span>
+      <span class="tag-it">${esc(g.it)}</span><b>${esc(g.title)}</b><span class="txt">${esc(g.text)}</span>
+      <span class="tag-foot"><span>${items.length} gift${items.length>1?'s':''} · from <strong>${money(from)}</strong></span><span class="go">Shop these →</span></span></button>`;
   }).join('');
+}
+
+/* ---------- Shop window in the hero ---------- */
+function renderWindow(){
+  const el = $('#featGrid'); if (!el) return;
+  const picks = PRODUCTS.map((p,i) => ({...p, i})).filter(p => !p.soldOut && p.image)
+    .sort((a,b) => (!!b.badge - !!a.badge) || a.i - b.i).slice(0, 4);
+  if (!picks.length){ $('#featured').hidden = true; return; }
+  el.innerHTML = picks.map((p, k) => `<article class="f-card" style="--k:${k}">
+      <button class="f-pic" data-view="${esc(p.id)}" aria-label="View ${esc(fullName(p))}"><img src="${esc(p.image)}" alt="" decoding="async"></button>
+      ${p.badge ? `<span class="f-tag">${esc(p.badge)}</span>` : ''}
+      <div class="f-body">
+        <span class="brand">${esc(p.brand)}</span>
+        <h3><a href="#shop" data-view="${esc(p.id)}">${esc(p.name)}</a></h3>
+        <span class="price">${money(p.price)}</span>
+        <button class="f-add" data-add="${esc(p.id)}" aria-label="Add ${esc(fullName(p))} to cart">+</button>
+      </div>
+    </article>`).join('');
 }
 
 /* ---------- Quick view ---------- */
@@ -146,6 +166,7 @@ function add(id, qty = 1){
   const p = byId(id); if (!p || p.soldOut) return;
   cart[id] = Math.min(20, (cart[id]||0) + qty);
   saveCart(); renderCart(); toast(`Aggiunto! ${fullName(p)} is in your cart`);
+  const cc = $('#cartCount'); cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump');
 }
 function setOpen(on){
   $('#drawer').classList.toggle('on', on); $('#scrim').classList.toggle('on', on);
@@ -289,7 +310,7 @@ function applyStore(){
   if (STORE.holidayMode !== false){
     document.body.classList.add('holiday');
     $('#gifts').hidden = false;
-    $('#heroEyebrow').textContent = `Buon Natale · Dall'Italia con amore`;
+    $('#heroEyebrow').textContent = `Buon Natale · Imported from Italy`;
   }
 }
 
@@ -300,6 +321,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.type){ state.type = t.dataset.type; chips(); renderGrid(); }
   else if (t.dataset.goto){ state.brand = t.dataset.goto; state.type = 'All'; chips(); renderGrid(); $('#shop').scrollIntoView(); }
   else if (t.hasAttribute('data-reset')){ Object.assign(state, {brand:'All', type:'All', inStock:false, guide:null}); $('#inStock').checked = false; chips(); renderGrid(); }
+  else if (t.dataset.pick){ Object.assign(state, {type: t.dataset.pick, brand:'All', guide:null}); chips(); renderGrid(); $('#shop').scrollIntoView(); }
   else if (t.dataset.guide){ Object.assign(state, {guide: t.dataset.guide, brand:'All', type:'All'}); chips(); renderGrid(); $('#shop').scrollIntoView(); }
   else if (t.hasAttribute('data-clear-guide')){ state.guide = null; renderGrid(); }
   else if (t.dataset.view){ e.preventDefault(); openView(t.dataset.view); }
@@ -320,6 +342,66 @@ $('#qv').addEventListener('click', e => { if (e.target.id === 'qv') closeView();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
 for (const f of [$('#contactForm'), $('#newsForm')]) f.addEventListener('submit', e => { e.preventDefault(); sendForm(f); });
 
+/* ---------- Header: clear over the hero, solid once you scroll ---------- */
+(function header(){
+  const hdr = $('#hdr'), btn = $('#menuBtn'), menu = $('#siteMenu');
+  const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  const setMenu = open => {
+    menu.classList.toggle('on', open); hdr.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.setAttribute('aria-hidden', String(!open)); document.body.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => setMenu(!menu.classList.contains('on')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { setMenu(false); btn.focus(); } });
+})();
+
+/* ---------- Snow over the hero ---------- */
+(function snow(){
+  const hero = $('#hero'); if (!hero) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let wind = 0, windTarget = 0, on = true, raf = 0;
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); windTarget = ((e.clientX - r.left) / r.width - .5) * 1.6; });
+  hero.addEventListener('pointerleave', () => { windTarget = 0; });
+  // layers: [share of flakes, min radius, max radius, speed, alpha, blur]
+  const fields = [
+    {c: $('#snow'), layers: [[.55, .6, 1.4, .35, .45, 0], [.45, 1.4, 2.6, .7, .75, 0]], density: 3800},
+    {c: $('#snowFront'), layers: [[1, 2.6, 4.4, 1.25, .9, 6]], density: 26000}
+  ].filter(f => f.c && f.c.getContext);
+  for (const f of fields) f.ctx = f.c.getContext('2d');
+  function make(f, L, top){
+    const [, r0, r1, sp, a, blur] = L;
+    return {x: Math.random()*f.w, y: top ? -8 : Math.random()*f.h, r: r0 + Math.random()*(r1-r0), s: sp*(.7 + Math.random()*.6), d: Math.random()*6.3, a, blur, L};
+  }
+  function size(){
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    for (const f of fields){
+      f.w = f.c.clientWidth; f.h = f.c.clientHeight; f.c.width = f.w*dpr; f.c.height = f.h*dpr; f.ctx.setTransform(dpr,0,0,dpr,0,0);
+      const n = Math.min(320, Math.round(f.w*f.h/f.density));
+      f.flakes = f.layers.flatMap(L => Array.from({length: Math.round(n*L[0])}, () => make(f, L, false)));
+    }
+  }
+  function draw(){
+    wind += (windTarget - wind) * .03;
+    for (const f of fields){
+      const ctx = f.ctx; ctx.clearRect(0,0,f.w,f.h); ctx.fillStyle = '#fff';
+      for (const k of f.flakes){
+        k.y += k.s; k.d += .012; k.x += Math.sin(k.d)*.45 + wind*k.s;
+        if (k.y > f.h + 8) Object.assign(k, make(f, k.L, true));
+        if (k.x > f.w + 8) k.x = -8; else if (k.x < -8) k.x = f.w + 8;
+        ctx.globalAlpha = k.a; ctx.shadowBlur = k.blur; ctx.shadowColor = '#fff';
+        ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 6.283); ctx.fill();
+      }
+    }
+  }
+  function loop(){ draw(); raf = on && !still.matches ? requestAnimationFrame(loop) : 0; }
+  size(); draw();
+  addEventListener('resize', () => { size(); draw(); });
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf && !still.matches) loop(); }).observe(hero);
+  still.addEventListener?.('change', () => { if (!still.matches && !raf) loop(); });
+})();
+
 /* ---------- Start ---------- */
 (async () => {
   let data;
@@ -335,7 +417,7 @@ for (const f of [$('#contactForm'), $('#newsForm')]) f.addEventListener('submit'
     console.warn('Shopify products not loaded:', e.message);
     PRODUCTS = local.filter(p => !p.hidden);
   }
-  applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderGrid(); renderCart();
+  applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderWindow(); renderGrid(); renderCart();
   if (LIVE) checkPendingCheckout();
   if (location.hash === '#cart') setOpen(true);
 })();
