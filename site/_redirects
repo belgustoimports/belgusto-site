@@ -1,0 +1,9 @@
+# Old Shopify addresses -> new site sections (so old links and Google results still work)
+/products/*        /#shop          301
+/collections/*     /#shop          301
+/collections       /#shop          301
+/pages/contact     /#contact       301
+/pages/*           /               301
+/policies/*        /privacy.html   301
+/cart              /#cart          301
+/search            /#shop          301
