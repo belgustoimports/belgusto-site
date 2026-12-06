@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@400;500;600&display=swap">
+<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -66,7 +69,7 @@
         <g transform="translate(46 50)"><rect width="9.33" height="20" fill="#2c6a45"/><rect x="9.33" width="9.33" height="20" fill="#f5f2ed"/><rect x="18.66" width="9.34" height="20" fill="#a3283a"/></g>
       </svg>
       <div><b id="perkShip">Free shipping</b><span id="perkShipSub">On orders over $100</span></div>
-      <div><b>Secure checkout</b><span>Cards, Apple Pay &amp; Google Pay</span></div>
+      <div><b>Secure checkout</b><span>Cards, Shop Pay, PayPal &amp; more</span></div>
       <div><b>Hand-packed</b><span>From our own inventory</span></div>
     </div>
   </div>
@@ -133,9 +136,9 @@
     <div class="faq">
       <details><summary>How much is shipping?</summary><p id="faqShip">Shipping is free on orders over $100. Smaller orders ship at a flat rate, shown in your cart before checkout.</p></details>
       <details><summary>Where do you ship?</summary><p>We currently ship within the United States.</p></details>
-      <details><summary>When will my order ship?</summary><p>We pack and ship orders ourselves from our own stock. You'll get a confirmation email when you place your order.</p></details>
+      <details><summary>When will my order ship?</summary><p>We pack and ship orders ourselves from our own stock. You'll get a confirmation email when you place your order and a tracking email once it ships.</p></details>
       <details><summary>What's the difference between panettone and pandoro?</summary><p>Panettone is a tall, domed sweet bread with raisins and candied citrus. Pandoro is a star-shaped, buttery cake with no fruit, served dusted with powdered sugar. Both make great gifts.</p></details>
-      <details><summary>How do I pay?</summary><p>Checkout is handled securely by Stripe. You can pay with all major cards, and Apple Pay or Google Pay where your device supports them.</p></details>
+      <details><summary>How do I pay?</summary><p>Checkout is handled securely by Shopify. You can pay with all major cards, Shop Pay, PayPal, and Apple Pay or Google Pay where your device supports them.</p></details>
       <details><summary>Do you sell wholesale or the giant panettone for events?</summary><p>Yes. Our 10 kg Tre Marie panettone is perfect for restaurants and events. For bulk or wholesale orders, send us a message below.</p></details>
     </div>
     </div>
@@ -190,7 +193,7 @@
       <a href="#shop">Shop</a><a href="#faq">Shipping</a><a href="#contact">Contact</a><a href="privacy.html">Privacy</a>
       <span id="socials" style="display:contents"></span>
     </nav>
-    <div class="pay" aria-label="Accepted payments"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>Google Pay</span></div>
+    <div class="pay" aria-label="Accepted payments"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Shop Pay</span><span>PayPal</span><span>Apple Pay</span><span>Google Pay</span></div>
   </div>
 </footer>
 
@@ -200,11 +203,10 @@
   <div class="ship-meter" id="shipMeter"></div>
   <div class="lines" id="lines"></div>
   <footer>
-    <div class="tot"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <div class="tot big"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
     <div class="tot"><span>Shipping</span><span id="shipping">—</span></div>
-    <div class="tot big"><span>Total</span><span id="total">$0.00</span></div>
     <button class="btn btn-wine" id="checkout">Checkout</button>
-    <p class="note" id="checkoutNote">Taxes, if any, are calculated at checkout.</p>
+    <p class="note" id="checkoutNote">Shipping and taxes are calculated at checkout.</p>
   </footer>
 </aside>
 
