@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belgusto Imports · Panettone &amp; pandoro from Italy</title>
+<meta name="description" content="Authentic Italian panettone and pandoro from Balocco, Bauli, Motta and Tre Marie, shipped across the US. Free shipping on orders over $100.">
+<meta name="theme-color" content="#173a27">
+<meta property="og:title" content="Belgusto Imports · Panettone &amp; pandoro from Italy">
+<meta property="og:description" content="Balocco, Bauli, Motta and Tre Marie, packed by hand and shipped across the US.">
+<meta property="og:image" content="images/photo-f54313482.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500..700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
+<link rel="icon" href="images/crest.png" type="image/png">
+<link rel="apple-touch-icon" href="images/crest.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to the shop</a>
+
+<div class="announce" id="announce">Free shipping on orders over $100</div>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="#top" aria-label="Belgusto Imports, home">
+      <span class="seal"><img src="images/crest.png" alt="" width="144" height="172"></span>
+      <span class="word"><b>Belgusto</b><small>Imports · Italia</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#shop">Shop</a>
+      <a href="#gifts">Gift guide</a>
+      <a href="#about">Our brands</a>
+      <a href="#faq">Shipping</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="hdr-r">
+      <button class="cart-ic" id="openCart" aria-label="Open cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-label">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="siteMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="site-menu" id="siteMenu" aria-hidden="true">
+  <nav aria-label="Menu">
+    <a href="#shop">Shop</a>
+    <a href="#gifts">Gift guide</a>
+    <a href="#about">Our brands</a>
+    <a href="#faq">Shipping</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <p>Buon Natale · Free shipping on orders over $100</p>
+</div>
+
+<main id="top">
+<section class="hero" id="hero">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="pine" viewBox="0 0 100 150">
+    <rect x="44" y="118" width="12" height="30" rx="2" fill="#4a2f1a"/>
+    <path d="M50 46 L96 122 L4 122 Z" fill="#0c3d23"/>
+    <path d="M4 122 Q12 110 22 116 Q31 106 41 115 Q50 105 59 115 Q69 106 78 116 Q88 110 96 122 Q90 127 80 124 Q70 129 60 124 Q50 129 40 124 Q30 129 20 124 Q10 128 4 122Z" fill="#fff"/>
+    <path d="M50 22 L86 84 L14 84 Z" fill="#11502e"/>
+    <path d="M14 84 Q22 74 31 80 Q40 71 50 79 Q60 71 69 80 Q78 74 86 84 Q78 89 68 86 Q59 90 50 86 Q41 90 32 86 Q22 89 14 84Z" fill="#fff"/>
+    <path d="M50 2 L74 48 L26 48 Z" fill="#166339"/>
+    <path d="M26 48 Q33 40 41 45 Q50 38 59 45 Q67 40 74 48 Q66 52 58 50 Q50 53 42 50 Q33 52 26 48Z" fill="#fff"/>
+    <path d="M50 2 L58 17 Q54 20 50 16 Q46 20 42 17 Z" fill="#fff"/>
+  </symbol></defs></svg>
+
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-top" data-enter>
+      <div>
+        <p class="kicker" id="heroEyebrow">Natale · Imported from Italy</p>
+        <h1><span class="w h-xmas" style="--d:0">Christmas,</span><br><span class="h-line2"><span class="w h-g" style="--d:1">imported</span> <span class="w h-w" style="--d:2">from</span> <span class="w h-r" style="--d:3">Italy.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C40 4 80 18 120 9 S180 6 196 11"/></svg></span></span></h1>
+      </div>
+      <div>
+        <p class="lede">The panettone and pandoro Italian families line up for every December, from Balocco, Bauli, Motta and Tre Marie. Packed by hand and shipped across the US.</p>
+        <div class="ctas">
+          <a class="btn btn-wine snowy" href="#shop">Shop all cakes</a>
+          <a class="link-arrow" href="#gifts">Gift guide</a>
+        </div>
+        <ul class="facts">
+          <li><b id="perkShip">Free shipping</b> <span id="perkShipSub">On orders over $100</span></li>
+          <li><b>Secure checkout</b> <span>Cards, Shop Pay, PayPal</span></li>
+        </ul>
+        <ul class="sr" id="brandStrip"></ul>
+      </div>
+    </div>
+    <div class="feat" id="featured">
+      <p class="feat-head">Fresh off the boat <a class="link-arrow" href="#shop">See all</a></p>
+      <div class="feat-grid" id="featGrid" aria-label="Featured cakes"></div>
+    </div>
+  </div>
+  <div class="drift" aria-hidden="true">
+    <svg class="hill" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 70 C120 40 220 60 330 95 C470 140 600 150 760 140 C930 130 1060 120 1180 85 C1290 52 1380 50 1440 64 L1440 200 L0 200Z" fill="#dfe9e3"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="left:-1.5%;--s:clamp(90px,10vw,160px);--dl:-1s"><use href="#pine"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="left:4.5%;--s:clamp(120px,13vw,200px);bottom:clamp(14px,2vw,30px)"><use href="#pine"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="left:12.5%;--s:clamp(64px,6.5vw,104px);--dl:-2.5s"><use href="#pine"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="right:13%;--s:clamp(60px,6vw,96px);--dl:-3s"><use href="#pine"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="right:5%;--s:clamp(112px,12.5vw,190px);bottom:clamp(14px,2vw,30px);--dl:-1.6s"><use href="#pine"/></svg>
+    <svg class="pine" viewBox="0 0 100 150" style="right:-2%;--s:clamp(84px,9vw,140px);--dl:-.6s"><use href="#pine"/></svg>
+    <svg class="hill" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 150 C90 128 170 132 260 146 C360 162 430 158 520 150 C640 140 760 152 880 160 C1000 168 1100 150 1200 140 C1300 130 1380 136 1440 144 L1440 200 L0 200Z" fill="#f4f5f1"/></svg>
+  </div>
+  <canvas class="snow snow-front" id="snowFront" aria-hidden="true"></canvas>
+</section>
+
+<section class="band shop" id="shop" aria-labelledby="shopTitle">
+  <div class="wrap">
+    <div class="shop-head">
+      <div>
+        <p class="kicker it-g">Il negozio</p>
+        <h2 id="shopTitle">The holiday collection</h2>
+      </div>
+      <p class="muted" id="shopSub">Imported panettone and pandoro, ready to ship.</p>
+    </div>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter by brand" id="brandChips"></div>
+      <div class="tools">
+        <div class="filters" role="group" aria-label="Filter by type" id="typeChips"></div>
+        <label class="sel">Sort
+          <select id="sort">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="inStock"> In stock only</label>
+      </div>
+    </div>
+    <div class="guide-chip" id="guideChip" hidden></div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band guide" id="gifts" aria-labelledby="giftTitle" hidden>
+  <div class="wrap">
+    <div class="guide-head">
+      <div>
+        <p class="kicker it-r">Regali di Natale</p>
+        <h2 id="giftTitle">The holiday gift guide</h2>
+      </div>
+      <p class="muted">In Italy a panettone is the gift you bring when you're invited over. Pick one and we'll show you the cakes that fit.</p>
+    </div>
+    <div class="tags" id="guideGrid"></div>
+  </div>
+</section>
+
+<section class="band about" id="about" aria-labelledby="aboutTitle">
+  <div class="wrap">
+    <div class="about-head">
+      <p class="kicker">La nostra storia</p>
+      <h2 id="aboutTitle">The brands on Italian tables</h2>
+      <p>A Natale, every Italian table has a panettone or a pandoro, and most families will tell you which side they're on.</p>
+    </div>
+    <div class="story">
+      <img src="images/photo-f54313482-960.jpg" srcset="images/photo-f54313482-500.jpg 500w, images/photo-f54313482-960.jpg 960w, images/photo-f54313482.jpg 1280w" sizes="(max-width: 860px) 92vw, 50vw" width="1280" height="853" alt="A panettone cut open on a white plate, a Christmas tree with gold baubles behind it" loading="lazy" decoding="async">
+      <div>
+        <p class="story-lead">Belgusto Imports brings the brands Italian families actually buy to your door. We keep our own inventory and pack every order ourselves.</p>
+        <div class="brands" id="brandCards"></div>
+      </div>
+</div>
+  </div>
+</section>
+
+<section class="band faq-band" id="faq" aria-labelledby="faqTitle">
+  <div class="wrap faq-wrap">
+    <div>
+      <p class="kicker it-g">Domande frequenti</p>
+      <h2 id="faqTitle">Shipping &amp; questions</h2>
+      <p class="muted">Can't find your answer? <a href="#contact">Send us a message.</a></p>
+    </div>
+    <div class="faq">
+      <details><summary>How much is shipping?</summary><p id="faqShip">Shipping is free on orders over $100. Smaller orders ship at a flat rate, shown in your cart before checkout.</p></details>
+      <details><summary>Where do you ship?</summary><p>We currently ship within the United States.</p></details>
+      <details><summary>When will my order ship?</summary><p>We pack and ship orders ourselves from our own stock. You'll get a confirmation email when you place your order and a tracking email once it ships.</p></details>
+      <details><summary>What's the difference between panettone and pandoro?</summary><p>Panettone is a tall, domed sweet bread with raisins and candied citrus. Pandoro is a star-shaped, buttery cake with no fruit, served dusted with powdered sugar. Both make great gifts.</p></details>
+      <details><summary>How do I pay?</summary><p>Checkout is handled securely by Shopify. You can pay with all major cards, Shop Pay, PayPal, and Apple Pay or Google Pay where your device supports them.</p></details>
+      <details><summary>Do you sell wholesale or the giant panettone for events?</summary><p>Yes. Our 10 kg Tre Marie panettone is perfect for restaurants and events. For bulk or wholesale orders, send us a message below.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contact" aria-labelledby="contactTitle">
+  <div class="wrap">
+    <div class="contact-head">
+      <p class="kicker it-r">Contattaci</p>
+      <h2 id="contactTitle">Write us a postcard</h2>
+      <p class="muted">Questions about an order, bulk pricing or a gift? Send us a note and we'll write back.</p>
+      <p id="contactDirect"></p>
+    </div>
+    <form class="postcard" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" id="contactForm">
+      <input type="hidden" name="form-name" value="contact">
+      <p class="sr"><label>Leave this empty <input name="company"></label></p>
+      <div class="pc-left">
+        <label for="cMsg">Your message</label>
+        <textarea id="cMsg" name="message" rows="7" required></textarea>
+      </div>
+      <div class="pc-right">
+        <div class="pc-stamp" aria-hidden="true"><img src="images/crest.png" alt=""><span>Posta</span></div>
+        <label for="cName">Name</label>
+        <input id="cName" name="name" required autocomplete="name">
+        <label for="cEmail">Email</label>
+        <input id="cEmail" type="email" name="email" required autocomplete="email">
+        <button class="btn btn-wine" type="submit">Invia · Send message</button>
+        <p class="form-note" aria-live="polite"></p>
+      </div>
+    </form>
+    <form class="news-row" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="company" id="newsForm">
+      <input type="hidden" name="form-name" value="newsletter">
+      <p class="sr"><label>Leave this empty <input name="company"></label></p>
+      <div><b>Resta in contatto</b><span>Hear about new arrivals and restocks first.</span></div>
+      <div class="news">
+        <label class="sr" for="newsEmail">Email address</label>
+        <input id="newsEmail" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <button class="btn btn-ghost" type="submit">Join the list</button>
+      </div>
+      <p class="form-note" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-brand">
+      <img src="images/crest.png" alt="" width="144" height="172">
+      <div>
+        <div class="fl">Belgusto Imports</div>
+        <div class="ftr-it">Buon appetito e buone feste.</div>
+      </div>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#shop">Shop</a><a href="#faq">Shipping</a><a href="#contact">Contact</a><a href="/privacy">Privacy</a>
+      <span id="socials" style="display:contents"></span>
+    </nav>
+    <div class="pay" aria-label="Accepted payments">Visa · Mastercard · Amex · Shop Pay · PayPal · Apple Pay · Google Pay</div>
+  </div>
+  <div class="wrap ftr-base">
+    <div>&copy; <span id="year"></span> Belgusto Imports. Grazie per aver scelto il gusto italiano.</div>
+    <div class="credits">Photos: N i c o l a from Fiumicino, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via Wikimedia Commons.</div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
+  <header><div><p class="kicker it-g">Your cart</p><h2>Il tuo carrello</h2></div><button class="x" id="closeCart" aria-label="Close cart">&times;</button></header>
+  <div class="ship-meter" id="shipMeter"></div>
+  <div class="lines" id="lines"></div>
+  <footer>
+    <div class="tot big"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <div class="tot"><span>Shipping</span><span id="shipping">—</span></div>
+    <button class="btn btn-wine" id="checkout">Checkout</button>
+    <p class="note" id="checkoutNote">Shipping and taxes are calculated at checkout.</p>
+  </footer>
+</aside>
+
+<dialog id="qv" aria-label="Product details"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
