@@ -1,13 +1,16 @@
 /* Belgusto Imports storefront.
-   Products and store settings live in products.json — edit that file, not this one. */
+   Prices, stock, photos and checkout come from Shopify (Storefront API).
+   Store settings and optional nicer product wording live in products.json. */
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const BRAND_NOTES = {'Balocco':'Fossano, Piemonte','Bauli':'Verona, Veneto','Motta':'Milano, Lombardia','Tre Marie':'Milano, Lombardia'};
 const CART_KEY = 'belgusto-cart';
+const PENDING_KEY = 'belgusto-checkout';
+const KNOWN_BRANDS = ['Balocco','Bauli','Motta','Tre Marie'];
 
-let STORE = {}, PRODUCTS = [], cart = {};
+let STORE = {}, SHOP = {}, PRODUCTS = [], cart = {}, LIVE = false;
 const state = {brand: 'All', type: 'All', sort: 'featured', inStock: false, guide: null};
 const GUIDES = {
   under20: {it: 'Piccoli regali', title: 'Gifts under $20', text: 'Classic panettone and pandoro that make an easy, generous gift for coworkers, neighbors and hosts.', cls: '', test: p => p.price < 20},
@@ -22,12 +25,12 @@ function art(p){
     <span class="b">${esc(p.brand.toUpperCase())}</span>
     <span class="n">${esc(p.name)}</span>
     <span class="r"></span>
-    <span class="t">${p.type === 'pandoro' ? 'Pandoro' : 'Panettone'}</span>
+    ${p.type === 'other' ? '' : `<span class="t">${p.type === 'pandoro' ? 'Pandoro' : 'Panettone'}</span>`}
     <span class="s">${esc(p.size)}</span>
     <span class="o">Prodotto in Italia</span>
   </div></div>`;
 }
-const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" decoding="async" width="600" height="600">` : art(p);
+const pic = p => p.image ? `<img class="photo" src="${esc(p.image)}" alt="${esc(p.imageAlt || p.brand + ' ' + p.name)}" loading="lazy" decoding="async">` : art(p);
 const fullName = p => `${p.brand} ${p.name}`;
 
 /* ---------- Cart storage ---------- */
@@ -97,7 +100,7 @@ function openView(id){
     <div class="pic">${pic(p)}</div>
     <div class="info">
       <button class="x" data-close aria-label="Close">&times;</button>
-      <span class="brand">${esc(p.brand)} · ${p.type==='pandoro'?'Pandoro':'Panettone'} · ${esc(BRAND_NOTES[p.brand] || 'Italia')}</span>
+      <span class="brand">${[esc(p.brand), p.type==='pandoro'?'Pandoro':p.type==='panettone'?'Panettone':'', esc(BRAND_NOTES[p.brand] || 'Italia')].filter((x,i,a)=>x && a.indexOf(x)===i).join(' · ')}</span>
       <h2>${esc(p.name)}</h2>
       <span class="size">${esc(p.size)}</span>
       <div class="price">${money(p.price)}${p.compareAt>p.price ? `<s>${money(p.compareAt)}</s>` : ''}</div>
@@ -116,14 +119,12 @@ function closeView(){ const d = $('#qv'); if (d.close) d.close(); else d.removeA
 /* ---------- Cart drawer ---------- */
 function totals(){
   const sub = Object.entries(cart).reduce((s,[id,q]) => s + (byId(id)?.price||0)*q, 0);
-  const free = STORE.freeShippingOver || 0;
-  const ship = sub === 0 ? 0 : (free && sub >= free ? 0 : (STORE.shippingRate || 0));
-  return {sub, ship, total: sub + ship, free};
+  return {sub, free: STORE.freeShippingOver || 0};
 }
 function renderCart(){
   const count = Object.values(cart).reduce((a,b)=>a+b,0);
   $('#cartCount').textContent = count;
-  const {sub, ship, total, free} = totals();
+  const {sub, free} = totals();
   const ids = Object.keys(cart);
   $('#lines').innerHTML = ids.length ? ids.map(id => { const p = byId(id); return `
     <div class="line">
@@ -138,8 +139,7 @@ function renderCart(){
       `<div class="bar"><i style="width:${Math.min(100, sub/free*100)}%"></i></div>`;
   } else $('#shipMeter').style.display = 'none';
   $('#subtotal').textContent = money(sub);
-  $('#shipping').textContent = sub === 0 ? '—' : ship === 0 ? 'Free' : money(ship);
-  $('#total').textContent = money(total);
+  $('#shipping').textContent = sub === 0 ? '—' : (free && sub >= free) ? 'Free' : 'At checkout';
   $('#checkout').disabled = !ids.length;
 }
 function add(id, qty = 1){
@@ -155,21 +155,99 @@ function setOpen(on){
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2200); }
 
-/* ---------- Checkout (Stripe via Netlify function) ---------- */
+/* ---------- Shopify Storefront API ---------- */
+async function shopify(query, variables = {}){
+  if (!SHOP.domain || !SHOP.storefrontToken) throw new Error('not-configured');
+  const r = await fetch(`https://${SHOP.domain}/api/${SHOP.apiVersion || '2026-10'}/graphql.json`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': SHOP.storefrontToken},
+    body: JSON.stringify({query, variables})
+  });
+  const j = await r.json();
+  if (!r.ok || j.errors) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || 'Shopify error');
+  return j.data;
+}
+const PRODUCTS_QUERY = `query Products($cursor: String) {
+  products(first: 100, after: $cursor, sortKey: BEST_SELLING) {
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      handle title vendor description tags availableForSale
+      featuredImage { url(transform: {maxWidth: 900, maxHeight: 1100}) altText }
+      variants(first: 1) { nodes { id availableForSale price { amount } compareAtPrice { amount } } }
+    }
+  }
+}`;
+async function loadShopifyProducts(){
+  const all = []; let cursor = null;
+  do {
+    const d = await shopify(PRODUCTS_QUERY, {cursor});
+    all.push(...d.products.nodes);
+    cursor = d.products.pageInfo.hasNextPage ? d.products.pageInfo.endCursor : null;
+  } while (cursor);
+  return all;
+}
+// Turn a Shopify title like "Bauli Pandoro Limonce 24.9oz - Best Seller!!!" into brand / name / size / type.
+function tidy(sp){
+  const title = sp.title.replace(/\s*-\s*best seller!*/i, '').replace(/!+$/,'').trim();
+  const brand = KNOWN_BRANDS.find(b => title.toLowerCase().startsWith(b.toLowerCase())) || (sp.vendor && !/belgusto/i.test(sp.vendor) ? sp.vendor : 'Italia');
+  const sizeRe = /(\d+(?:\.\d+)?\s?(?:kg|g|oz|lbs?))(?:\s*[-\/]\s*\d+(?:\.\d+)?\s?(?:lbs?|oz|kg|g))?/i;
+  const m = title.match(sizeRe);
+  let name = title.replace(new RegExp('^' + brand, 'i'), '').replace(sizeRe, '').replace(/\s{2,}/g, ' ').replace(/^[\s\-–]+|[\s\-–]+$/g, '');
+  return {brand, name: name || title, size: m ? m[0] : '', type: /pandor/i.test(title) ? 'pandoro' : /panettone/i.test(title) ? 'panettone' : 'other',
+          badge: /best\s*seller/i.test(sp.title + ' ' + (sp.tags || []).join(' ')) ? 'Best seller' : ''};
+}
+// Shopify supplies price, stock, photo and checkout id; products.json may override the wording.
+function mergeProducts(shopProducts, local){
+  const byHandle = Object.fromEntries(local.map(p => [p.id, p]));
+  const order = local.map(p => p.id);
+  return shopProducts.map(sp => {
+    const v = sp.variants.nodes[0]; if (!v) return null;
+    const o = byHandle[sp.handle] || {}; if (o.hidden) return null;
+    const auto = tidy(sp);
+    const price = Number(v.price.amount), cmp = v.compareAtPrice ? Number(v.compareAtPrice.amount) : null;
+    return {
+      id: sp.handle, variantId: v.id,
+      brand: o.brand || auto.brand, name: o.name || auto.name, size: o.size || auto.size, type: o.type || auto.type,
+      badge: o.badge !== undefined && o.badge !== '' ? o.badge : auto.badge,
+      description: o.description || sp.description || '',
+      price, compareAt: cmp && cmp > price ? cmp : null,
+      soldOut: !(sp.availableForSale && v.availableForSale),
+      image: sp.featuredImage ? sp.featuredImage.url : '', imageAlt: sp.featuredImage ? sp.featuredImage.altText : ''
+    };
+  }).filter(Boolean).sort((a,b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+}
+// If a checkout was finished, Shopify no longer returns that cart, so empty ours.
+async function checkPendingCheckout(){
+  let pending; try { pending = localStorage.getItem(PENDING_KEY); } catch(e){}
+  if (!pending) return;
+  try {
+    const d = await shopify(`query($id: ID!){ cart(id: $id){ id } }`, {id: pending});
+    if (!d.cart){ cart = {}; saveCart(); try { localStorage.removeItem(PENDING_KEY); } catch(e){} renderCart(); }
+  } catch(e){}
+}
+
+/* ---------- Checkout (Shopify) ---------- */
 async function checkout(){
   const btn = $('#checkout'), note = $('#checkoutNote');
   btn.disabled = true; btn.textContent = 'Opening secure checkout…'; note.className = 'note'; note.textContent = '';
   try {
-    const r = await fetch('/.netlify/functions/checkout', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({items: Object.entries(cart).map(([id,qty]) => ({id, qty}))})});
-    const data = await r.json().catch(() => ({}));
-    if (r.ok && data.url) { window.location.href = data.url; return; }
-    throw new Error(data.error || 'not-connected');
+    if (!LIVE) throw new Error('offline');
+    const lines = Object.entries(cart).map(([id, qty]) => ({merchandiseId: byId(id).variantId, quantity: qty}));
+    const d = await shopify(`mutation($lines: [CartLineInput!]!){
+      cartCreate(input: {lines: $lines}){ cart { id checkoutUrl } userErrors { message } }
+    }`, {lines});
+    const res = d.cartCreate;
+    if (res.userErrors && res.userErrors.length) throw new Error(res.userErrors[0].message);
+    try { localStorage.setItem(PENDING_KEY, res.cart.id); } catch(e){}
+    window.location.href = res.cart.checkoutUrl; return;
   } catch(e){
     note.className = 'note err';
-    note.textContent = e.message && e.message !== 'not-connected' && !/fetch|JSON|network/i.test(e.message)
-      ? e.message
-      : 'Checkout isn\'t connected yet. It turns on once the site is live on Netlify with your Stripe key.';
+    note.textContent = e.message === 'offline' || e.message === 'not-configured' || /fetch|network/i.test(e.message)
+      ? 'Checkout isn\'t available right now. Please try again in a moment.'
+      : `Checkout problem: ${e.message}`;
   }
   btn.disabled = false; btn.textContent = 'Checkout';
 }
@@ -194,12 +272,11 @@ async function sendForm(form){
 function applyStore(){
   const free = STORE.freeShippingOver;
   if (STORE.announcement) $('#announce').textContent = STORE.announcement; else $('#announce').remove();
-  if (free) $('#perkShipSub').textContent = `On orders over ${money(free).replace('.00','')}`; else { $('#perkShip').textContent = 'Flat-rate shipping'; $('#perkShipSub').textContent = `${money(STORE.shippingRate||0)} anywhere in the US`; }
+  if (free) $('#perkShipSub').textContent = `On orders over ${money(free).replace('.00','')}`; else { $('#perkShip').textContent = 'Fast shipping'; $('#perkShipSub').textContent = 'Anywhere in the US'; }
   if (STORE.heroImage){ const h = $('#hero'); h.classList.add('has-img'); h.style.setProperty('--hero-img', `url("${encodeURI(STORE.heroImage)}")`); }
   $('#brandStrip').innerHTML = [...new Set(PRODUCTS.map(p => p.brand))].map(b => `<li>${esc(b)}</li>`).join('');
-  $('#faqShip').textContent = free
-    ? `Shipping is free on orders over ${money(free).replace('.00','')}. Smaller orders ship at a flat ${money(STORE.shippingRate||0)}, shown in your cart before checkout.`
-    : `Shipping is a flat ${money(STORE.shippingRate||0)}, shown in your cart before checkout.`;
+  $('#faqShip').textContent = (free ? `Shipping is free on orders over ${money(free).replace('.00','')}. ` : '') +
+    'Otherwise, shipping is calculated at checkout based on your address, so you only pay for the distance your order travels.';
   const direct = [];
   if (STORE.email) direct.push(`Email: <a href="mailto:${esc(STORE.email)}">${esc(STORE.email)}</a>`);
   if (STORE.phone) direct.push(`Phone: <a href="tel:${esc(STORE.phone.replace(/[^\d+]/g,''))}">${esc(STORE.phone)}</a>`);
@@ -244,12 +321,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(fals
 for (const f of [$('#contactForm'), $('#newsForm')]) f.addEventListener('submit', e => { e.preventDefault(); sendForm(f); });
 
 /* ---------- Start ---------- */
-fetch('products.json', {cache:'no-cache'})
-  .then(r => r.json())
-  .then(data => {
-    STORE = data.store || {}; PRODUCTS = data.products || [];
-    applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderGrid(); renderCart();
-    if (location.hash === '#cart') setOpen(true);
-  })
-  .catch(() => { $('#grid').innerHTML = '<div class="empty">Products couldn\'t load. Please refresh the page.</div>'; });
+(async () => {
+  let data;
+  try { data = await (await fetch('products.json', {cache:'no-cache'})).json(); }
+  catch(e){ $('#grid').innerHTML = '<div class="empty">Products couldn\'t load. Please refresh the page.</div>'; return; }
+  STORE = data.store || {}; SHOP = data.shopify || {};
+  const local = data.products || [];
+  try {
+    PRODUCTS = mergeProducts(await loadShopifyProducts(), local);
+    LIVE = true;
+  } catch(e){
+    // Shopify unreachable (or this is a preview): show the backup list from products.json; checkout stays off.
+    console.warn('Shopify products not loaded:', e.message);
+    PRODUCTS = local.filter(p => !p.hidden);
+  }
+  applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderGrid(); renderCart();
+  if (LIVE) checkPendingCheckout();
+  if (location.hash === '#cart') setOpen(true);
+})();
 }

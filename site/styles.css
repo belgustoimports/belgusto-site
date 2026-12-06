@@ -282,3 +282,7 @@ h2::after{content:"";display:block;width:42px;height:2px;margin-top:18px;backgro
 .ship-meter b.it-g{font-weight:700}
 .price{color:var(--ink)}
 .brand{color:var(--rosso)}
+
+/* Real product photos from Shopify: show the whole photo, centred on the tile */
+.card .pic img.photo,.qv .pic img.photo,.line .thumb img.photo{object-fit:contain;background:#fff;padding:6%}
+.line .thumb img.photo{padding:4%}
