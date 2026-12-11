@@ -95,12 +95,53 @@ function renderGuide(){
 }
 
 /* ---------- Shop window in the hero ---------- */
+let duoMix = 'mix';
+const BUNDLE = () => STORE.bundle && STORE.bundle.ids ? STORE.bundle : null;
+function duoItems(){
+  const B = BUNDLE(); if (!B) return [];
+  return B.ids.map(byId).filter(p => p && !p.soldOut);
+}
+function duoChoice(){
+  const [a, b] = BUNDLE().ids.map(byId);
+  const ok = p => p && !p.soldOut;
+  const opts = [];
+  if (ok(a) && ok(b)) opts.push(['mix', '1 of each', `${a.name.split(' ')[0]} + ${b.name}`, {[a.id]:1, [b.id]:1}, [a, b]]);
+  if (ok(a)) opts.push(['a', `2 ${a.name.split(' ')[0]}`, `2 × ${a.name}`, {[a.id]:2}, [a, a]]);
+  if (ok(b)) opts.push(['b', `2 ${b.name.split(' ')[0]}`, `2 × ${b.name}`, {[b.id]:2}, [b, b]]);
+  return opts;
+}
+function duoCard(k){
+  const B = BUNDLE(); if (!B) return '';
+  const opts = duoChoice(); if (!opts.length) return '';
+  const cur = opts.find(o => o[0] === duoMix) || opts[0]; duoMix = cur[0];
+  const [back, front] = cur[4];
+  const full = back.price + front.price;
+  const deal = money(B.price).replace('.00','');
+  return `<article class="f-card f-duo" style="--k:${k}">
+      <button class="f-pic duo-pic" data-view="${esc(front.id)}" aria-label="View ${esc(fullName(front))}">
+        <img class="d-back" src="${esc(back.image)}" alt="" decoding="async"><img class="d-front" src="${esc(front.image)}" alt="" decoding="async">
+        <span class="duo-sticker" aria-hidden="true">${B.qty} for<b>${deal}</b></span>
+      </button>
+      <span class="f-tag f-tag-g">Bundle · save ${money(full - B.price)}</span>
+      <div class="f-body">
+        <span class="brand">${esc(back.brand)} · ${esc(back.size)} each</span>
+        <h3>${esc(cur[2])}</h3>
+        ${opts.length > 1 ? `<div class="duo-opts" role="radiogroup" aria-label="Choose your two cakes">${opts.map(o => `<button role="radio" aria-checked="${o[0] === duoMix}" data-duo="${o[0]}">${esc(o[1])}</button>`).join('')}</div>` : ''}
+        <span class="price">${money(B.price)} <s>${money(full)}</s></span>
+        <button class="f-add" data-add-duo aria-label="Add the ${esc(B.title || 'bundle')} to cart">+</button>
+      </div>
+    </article>`;
+}
 function renderWindow(){
   const el = $('#featGrid'); if (!el) return;
-  const picks = PRODUCTS.map((p,i) => ({...p, i})).filter(p => !p.soldOut && p.image)
-    .sort((a,b) => (!!b.badge - !!a.badge) || a.i - b.i).slice(0, 4);
-  if (!picks.length){ $('#featured').hidden = true; return; }
-  el.innerHTML = picks.map((p, k) => `<article class="f-card" style="--k:${k}">
+  const B = BUNDLE(); const inDuo = id => B && B.ids.includes(id);
+  const pool = PRODUCTS.map((p,i) => ({...p, i})).filter(p => !p.soldOut && p.image && !inDuo(p.id));
+  const best = pool.filter(p => /best seller/i.test(p.badge));
+  const rest = pool.filter(p => !/best seller/i.test(p.badge) && p.price < 100);
+  const duo = duoCard(1);
+  const picks = [...best, ...rest].slice(0, duo ? 3 : 4);
+  if (!picks.length && !duo){ $('#featured').hidden = true; return; }
+  const card = (p, k) => `<article class="f-card" style="--k:${k}">
       <button class="f-pic" data-view="${esc(p.id)}" aria-label="View ${esc(fullName(p))}"><img src="${esc(p.image)}" alt="" decoding="async"></button>
       ${p.badge ? `<span class="f-tag">${esc(p.badge)}</span>` : ''}
       <div class="f-body">
@@ -109,7 +150,9 @@ function renderWindow(){
         <span class="price">${money(p.price)}</span>
         <button class="f-add" data-add="${esc(p.id)}" aria-label="Add ${esc(fullName(p))} to cart">+</button>
       </div>
-    </article>`).join('');
+    </article>`;
+  el.innerHTML = duo ? (picks[0] ? card(picks[0], 0) : '') + duo + picks.slice(1).map((p, k) => card(p, k + 2)).join('')
+                     : picks.map((p, k) => card(p, k)).join('');
 }
 
 /* ---------- Quick view ---------- */
@@ -139,12 +182,21 @@ function closeView(){ const d = $('#qv'); if (d.close) d.close(); else d.removeA
 /* ---------- Cart drawer ---------- */
 function totals(){
   const sub = Object.entries(cart).reduce((s,[id,q]) => s + (byId(id)?.price||0)*q, 0);
-  return {sub, free: STORE.freeShippingOver || 0};
+  // Bundle: once the cart holds enough bundle cakes, each one is priced at bundle price / qty.
+  let duoOff = 0; const B = BUNDLE();
+  if (B){
+    const units = B.ids.reduce((n, id) => n + (cart[id] || 0), 0);
+    if (units >= B.qty) duoOff = B.ids.reduce((m, id) => m + (cart[id] || 0) * Math.max(0, (byId(id)?.price || 0) - B.price / B.qty), 0);
+  }
+  const D = STORE.orderDiscount; const after = sub - duoOff;
+  const pctOff = D && after >= D.minSubtotal ? Math.round(after * D.percent) / 100 : 0;
+  return {sub, duoOff, pctOff, total: after - pctOff, free: STORE.freeShippingOver || 0};
 }
 function renderCart(){
   const count = Object.values(cart).reduce((a,b)=>a+b,0);
   $('#cartCount').textContent = count;
-  const {sub, free} = totals();
+  const {sub, duoOff, pctOff, total, free} = totals();
+  const D = STORE.orderDiscount;
   const ids = Object.keys(cart);
   $('#lines').innerHTML = ids.length ? ids.map(id => { const p = byId(id); return `
     <div class="line">
@@ -153,12 +205,20 @@ function renderCart(){
         <div class="qty"><button data-dec="${esc(id)}" aria-label="One less">−</button><span>${cart[id]}</span><button data-inc="${esc(id)}" aria-label="One more">+</button></div></div>
       <div><div class="lp">${money(p.price*cart[id])}</div><button class="rm" data-rm="${esc(id)}">Remove</button></div>
     </div>`; }).join('') : `<div class="empty" style="margin-top:20px">Your cart is empty.<br><br><a class="btn btn-wine" href="#shop" data-close-cart>Start shopping</a></div>`;
+  const meter = [];
+  if (D && sub - duoOff < D.minSubtotal) meter.push(sub === 0 ? `Take ${D.percent}% off orders of ${money(D.minSubtotal).replace('.00','')} or more.` : `Add <b>${money(D.minSubtotal - (sub - duoOff))}</b> more to get ${D.percent}% off your order.`);
+  else if (D) meter.push(`<b class="it-r">${D.percent}% off unlocked!</b> It comes off at checkout.`);
   if (free){
     const left = Math.max(0, free - sub);
-    $('#shipMeter').innerHTML = (sub === 0 ? `Free shipping on orders over ${money(free)}.` : left > 0 ? `You're <b>${money(left)}</b> away from free shipping.` : `<b class="it-g">Spedizione gratuita!</b> Your order ships free.`) +
-      `<div class="bar"><i style="width:${Math.min(100, sub/free*100)}%"></i></div>`;
-  } else $('#shipMeter').style.display = 'none';
+    meter.push(sub === 0 ? `Free shipping on orders over ${money(free).replace('.00','')}.` : left > 0 ? `You're <b>${money(left)}</b> away from free shipping.` : `<b class="it-g">Spedizione gratuita!</b> Your order ships free.`);
+    meter.push(`<div class="bar"><i style="width:${Math.min(100, sub/free*100)}%"></i></div>`);
+  }
+  $('#shipMeter').innerHTML = meter.join('<br>').replace('<br><div', '<div');
+  $('#shipMeter').style.display = meter.length ? '' : 'none';
   $('#subtotal').textContent = money(sub);
+  $('#bundleRow').hidden = !duoOff; $('#bundleOff').textContent = '−' + money(duoOff);
+  $('#pctRow').hidden = !pctOff; $('#pctOff').textContent = '−' + money(pctOff);
+  $('#checkout').textContent = duoOff || pctOff ? `Checkout · ${money(total)}` : 'Checkout';
   $('#shipping').textContent = sub === 0 ? '—' : (free && sub >= free) ? 'Free' : 'At checkout';
   $('#checkout').disabled = !ids.length;
 }
@@ -166,6 +226,12 @@ function add(id, qty = 1){
   const p = byId(id); if (!p || p.soldOut) return;
   cart[id] = Math.min(20, (cart[id]||0) + qty);
   saveCart(); renderCart(); toast(`Aggiunto! ${fullName(p)} is in your cart`);
+  const cc = $('#cartCount'); cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump');
+}
+function addDuo(){
+  const B = BUNDLE(); const opt = duoChoice().find(o => o[0] === duoMix); if (!B || !opt) return;
+  for (const [id, q] of Object.entries(opt[3])) cart[id] = Math.min(20, (cart[id] || 0) + q);
+  saveCart(); renderCart(); toast(`Aggiunto! ${B.title || 'Bundle'} is in your cart`);
   const cc = $('#cartCount'); cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump');
 }
 function setOpen(on){
@@ -270,7 +336,7 @@ async function checkout(){
       ? 'Checkout isn\'t available right now. Please try again in a moment.'
       : `Checkout problem: ${e.message}`;
   }
-  btn.disabled = false; btn.textContent = 'Checkout';
+  btn.disabled = false; renderCart();
 }
 
 /* ---------- Forms (Netlify Forms) ---------- */
@@ -307,10 +373,21 @@ function applyStore(){
   if (STORE.tiktok) soc.push(`<a href="${esc(STORE.tiktok)}">TikTok</a>`);
   $('#socials').innerHTML = soc.join('');
   $('#year').textContent = new Date().getFullYear();
+  const D = STORE.orderDiscount;
+  if (D) $('#pctRow span').textContent = `${D.percent}% holiday discount`;
+  // Holiday cutoff: count down to the date, then hide the promise once it has passed.
+  const cut = STORE.holidayCutoff ? new Date(STORE.holidayCutoff + 'T23:59:59') : null;
+  if (cut && Date.now() <= cut){
+    const nice = cut.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+    const days = Math.floor((new Date(STORE.holidayCutoff + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5);
+    $('#cutoff b').textContent = `Order by ${nice}`;
+    $('#cutoffLeft').textContent = days > 1 ? `${days} days left` : days === 1 ? '1 day left' : 'Last day today';
+    $('#faqCutoff').textContent = `For Christmas, order by ${cut.toLocaleDateString('en-US', {month:'long', day:'numeric'})} for our holiday delivery guarantee.`;
+  } else { $('#cutoff').remove(); $('#faqCutoff').remove(); }
   if (STORE.holidayMode !== false){
     document.body.classList.add('holiday');
     $('#gifts').hidden = false;
-    $('#heroEyebrow').textContent = `Buon Natale · Imported from Italy`;
+    $('#heroEyebrow').innerHTML = D ? `<b>${D.percent}% off</b> orders of ${money(D.minSubtotal).replace('.00','')}+ · Buon Natale` : 'Buon Natale · Imported from Italy';
   }
 }
 
@@ -324,6 +401,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.pick){ Object.assign(state, {type: t.dataset.pick, brand:'All', guide:null}); chips(); renderGrid(); $('#shop').scrollIntoView(); }
   else if (t.dataset.guide){ Object.assign(state, {guide: t.dataset.guide, brand:'All', type:'All'}); chips(); renderGrid(); $('#shop').scrollIntoView(); }
   else if (t.hasAttribute('data-clear-guide')){ state.guide = null; renderGrid(); }
+  else if (t.dataset.duo){ duoMix = t.dataset.duo; renderWindow(); $(`[data-duo="${duoMix}"]`)?.focus(); }
+  else if (t.hasAttribute('data-add-duo')){ addDuo(); }
   else if (t.dataset.view){ e.preventDefault(); openView(t.dataset.view); }
   else if (t.dataset.add){ const q = t.hasAttribute('data-from-view') ? +$('#qvQty').value : 1; add(t.dataset.add, q); if (t.hasAttribute('data-from-view')){ closeView(); setOpen(true); } }
   else if (t.dataset.inc){ cart[t.dataset.inc] = Math.min(20, cart[t.dataset.inc]+1); saveCart(); renderCart(); }

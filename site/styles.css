@@ -140,6 +140,7 @@ input,textarea,select{font:inherit;color:inherit}
 .snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .snow-front{z-index:4}
 .hero-top{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,80px);align-items:end}
+.hero .kicker b{font-weight:800}
 .hero .kicker{display:inline-block;background:#fff;color:var(--red);letter-spacing:.16em;padding:8px 14px 8px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.2);transform:rotate(-1.5deg)}
 .hero h1{font-size:clamp(46px,5.6vw,86px);line-height:.98;letter-spacing:-.035em;font-weight:800}
 .hero h1 .w{display:inline-block;animation:pop .8s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.15s + var(--d) * .1s)}
@@ -507,6 +508,37 @@ dialog::backdrop{background:rgba(20,24,20,.5)}
   .f-body .price{font-size:16px}
   .f-add{width:38px;height:38px;font-size:22px}
   .f-tag{top:14px;left:14px;font-size:9px}
+}
+
+
+/* order-by date under the hero facts */
+.cutoff{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:16px 0 0;padding:9px 14px;border-radius:8px;background:rgba(255,84,70,.16);border:1px solid rgba(255,120,105,.55);font-size:15px;color:#fde7e3}
+.cutoff::before{content:"";width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a7d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat}
+.cutoff b{color:#fff}
+.cutoff span{font:700 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;background:#ff5446;color:#fff;padding:5px 8px;border-radius:999px}
+
+/* bundle card: same card as the others, two cakes and a price sticker */
+.duo-pic{position:relative}
+.duo-pic img{position:absolute;max-width:62%;max-height:72%}
+.duo-pic .d-back{left:8%;top:12%;transform:rotate(-7deg)}
+.duo-pic .d-front{right:8%;bottom:8%;transform:rotate(5deg);filter:drop-shadow(-6px 8px 8px rgba(60,40,10,.18))}
+.f-card:hover .duo-pic .d-back{transform:translate(-4px,-4px) rotate(-11deg)}
+.f-card:hover .duo-pic .d-front{transform:translate(4px,-6px) rotate(8deg) scale(1.04)}
+.duo-sticker{position:absolute;right:8px;top:8px;display:grid;place-items:center;align-content:center;width:66px;height:66px;border-radius:50%;background:var(--red);color:#fff;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;transform:rotate(10deg);box-shadow:0 0 0 3px #fff,0 6px 12px -4px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.duo-sticker b{display:block;font:800 21px/1 var(--serif);letter-spacing:-.01em;text-transform:none;margin-top:2px}
+.f-card:hover .duo-sticker{transform:rotate(-6deg) scale(1.08)}
+.f-tag-g{background:var(--green)}
+.f-duo .price s{font:500 13px var(--sans);color:var(--muted);margin-left:4px}
+.f-duo .f-add{grid-row:2/5}
+.duo-opts{grid-column:1;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.duo-opts button{border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 12px/1 var(--sans);padding:6px 9px;border-radius:999px;cursor:pointer;transition:border-color .2s,background .2s}
+.duo-opts button:hover{border-color:var(--green)}
+.duo-opts button[aria-checked="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tot.save{color:var(--red);font-weight:600}
+@media (max-width:560px){
+  .cutoff{font-size:14px}
+  .duo-sticker{width:52px;height:52px;font-size:9px;top:auto;bottom:6px;right:6px}
+  .duo-sticker b{font-size:17px}
 }
 
 @media (prefers-reduced-motion:reduce){

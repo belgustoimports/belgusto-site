@@ -14,7 +14,21 @@
     "freeShippingOver": 100,
     "announcement": "",
     "heroImage": "",
-    "holidayMode": true
+    "holidayMode": true,
+    "holidayCutoff": "2026-12-17",
+    "orderDiscount": {
+      "percent": 10,
+      "minSubtotal": 75
+    },
+    "bundle": {
+      "title": "Tre Marie Duo",
+      "ids": [
+        "tre-marie-panettone-traditional-1kg",
+        "tre-marie-pandoro-traditional-1kg"
+      ],
+      "qty": 2,
+      "price": 50
+    }
   },
   "products": [
     {
