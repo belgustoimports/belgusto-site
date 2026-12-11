@@ -159,7 +159,8 @@
       "price": 749.99,
       "compareAt": 800.0,
       "soldOut": false,
-      "image": ""
+      "image": "",
+      "showpiece": true
     },
     {
       "id": "tre-marie-pandor-with-chocolate-drops-1kg",

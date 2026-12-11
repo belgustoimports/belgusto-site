@@ -48,7 +48,7 @@ function chips(){
   $('#brandCards').innerHTML = brands.slice(1).map(b => { const n = PRODUCTS.filter(p=>p.brand===b).length; return `<button data-goto="${esc(b)}"><b>${esc(b)}</b><span>${esc(BRAND_NOTES[b] || 'Imported from Italy')}</span><em>${n} item${n===1?'':'s'} →</em></button>`; }).join('');
 }
 function renderGrid(){
-  let list = PRODUCTS.map((p,i) => ({...p, i}))
+  let list = PRODUCTS.map((p,i) => ({...p, i})).filter(p => !p.showpiece)
     .filter(p => state.brand==='All' || p.brand===state.brand)
     .filter(p => state.type==='All' || p.type===state.type)
     .filter(p => !state.inStock || !p.soldOut)
@@ -60,8 +60,8 @@ function renderGrid(){
     name:(a,b)=> fullName(a).localeCompare(fullName(b))
   };
   list.sort(sorters[state.sort]);
-  const inStock = PRODUCTS.filter(p=>!p.soldOut).length;
-  $('#shopSub').textContent = `${inStock} items in stock${PRODUCTS.length>inStock ? `, ${PRODUCTS.length-inStock} coming back soon` : ''}.`;
+  const shelf = PRODUCTS.filter(p => !p.showpiece), inStock = shelf.filter(p=>!p.soldOut).length;
+  $('#shopSub').textContent = `${inStock} items in stock${shelf.length>inStock ? `, ${shelf.length-inStock} coming back soon` : ''}.`;
   const gc = $('#guideChip');
   if (state.guide){ gc.hidden = false; gc.innerHTML = `Gift guide: ${esc(GUIDES[state.guide].title)} <button data-clear-guide>Clear</button>`; } else gc.hidden = true;
   if (!list.length){ $('#grid').innerHTML = `<div class="empty">Nothing matches those filters. <button class="chip" data-reset>Show everything</button></div>`; return; }
@@ -153,6 +153,24 @@ function renderWindow(){
     </article>`;
   el.innerHTML = duo ? (picks[0] ? card(picks[0], 0) : '') + duo + picks.slice(1).map((p, k) => card(p, k + 2)).join('')
                      : picks.map((p, k) => card(p, k)).join('');
+}
+
+/* ---------- The showpiece: one big cake, its own section ---------- */
+function renderShowpiece(){
+  const sec = $('#showpiece'); const p = PRODUCTS.find(x => x.showpiece);
+  if (!sec || !p){ if (sec) sec.hidden = true; return; }
+  sec.hidden = false;
+  $('#spView').dataset.view = p.id;
+  $('#spView').setAttribute('aria-label', `View ${fullName(p)}`);
+  $('#spImg').innerHTML = pic(p);
+  $('#spName').textContent = fullName(p);
+  $('#spDesc').textContent = p.description;
+  const m = (p.size || '').match(/([\d.]+)\s*kg.*?([\d.]+)\s*lb/i);
+  $('#spWeight').innerHTML = m ? `${m[1]} kg<small>${m[2]} lb</small>` : esc(p.size);
+  $('#spPrice').innerHTML = (p.compareAt ? `<s>${money(p.compareAt)}</s> ` : '') + money(p.price);
+  const btn = $('#spAdd');
+  if (p.soldOut){ btn.disabled = true; btn.textContent = 'Sold out'; delete btn.dataset.add; }
+  else { btn.disabled = false; btn.dataset.add = p.id; btn.textContent = 'Add to cart'; }
 }
 
 /* ---------- Quick view ---------- */
@@ -296,6 +314,7 @@ function mergeProducts(shopProducts, local){
       id: sp.handle, variantId: v.id,
       brand: o.brand || auto.brand, name: o.name || auto.name, size: o.size || auto.size, type: o.type || auto.type,
       badge: o.badge !== undefined && o.badge !== '' ? o.badge : auto.badge,
+      showpiece: !!o.showpiece,
       description: o.description || sp.description || '',
       price, compareAt: cmp && cmp > price ? cmp : null,
       soldOut: !(sp.availableForSale && v.availableForSale),
@@ -496,7 +515,7 @@ for (const f of [$('#contactForm'), $('#newsForm')]) f.addEventListener('submit'
     console.warn('Shopify products not loaded:', e.message);
     PRODUCTS = local.filter(p => !p.hidden);
   }
-  applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderWindow(); renderGrid(); renderCart();
+  applyStore(); loadCart(); cleanCart(); saveCart(); chips(); renderGuide(); renderWindow(); renderShowpiece(); renderGrid(); renderCart();
   if (LIVE) checkPendingCheckout();
   if (location.hash === '#cart') setOpen(true);
 })();

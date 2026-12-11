@@ -541,6 +541,44 @@ dialog::backdrop{background:rgba(20,24,20,.5)}
   .duo-sticker b{font-size:17px}
 }
 
+
+/* the showpiece: the 10 kg panettone gets its own red band */
+.showpiece{position:relative;overflow:hidden;background:radial-gradient(60% 80% at 20% 50%,#c73b31 0%,var(--red) 55%,#97241f 100%);color:#fff7ef}
+.showpiece::before{content:"";position:absolute;inset:14px;border:2px dotted rgba(255,226,176,.45);border-radius:14px;pointer-events:none}
+.sp-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,96px);align-items:center}
+.sp-pic{position:relative;max-width:520px;width:100%;justify-self:center}
+.sp-frame{display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;background:#fff;border-radius:14px;cursor:pointer;transform:rotate(-2.5deg);box-shadow:0 30px 50px -26px rgba(40,0,0,.75);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.sp-frame::before{left:-6px;right:-6px;top:-14px;height:28px}
+.sp-frame:hover{transform:rotate(0) translateY(-6px)}
+.sp-frame #spImg{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:14px}
+.sp-frame img.photo{width:100%;height:100%;object-fit:contain;padding:8%;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.sp-frame:hover img.photo{transform:scale(1.05) rotate(-2deg)}
+.sp-weight{position:absolute;right:-14px;bottom:28px;display:grid;place-items:center;align-content:center;width:118px;height:118px;border-radius:50%;background:var(--green);color:#fff;font:800 34px/1 var(--serif);letter-spacing:-.02em;transform:rotate(12deg);box-shadow:0 0 0 5px #fff,0 14px 26px -10px rgba(0,0,0,.6);animation:sp-bob 3.6s ease-in-out infinite alternate}
+.sp-weight small{display:block;font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#a9f0bd;margin-top:6px}
+@keyframes sp-bob{to{transform:rotate(4deg) translateY(-8px)}}
+.showpiece .kicker{color:#ffe2b0;letter-spacing:.18em}
+.showpiece h2{font-size:clamp(38px,4.6vw,66px);font-weight:800;line-height:1;letter-spacing:-.03em;text-shadow:3px 3px 0 rgba(90,10,6,.55)}
+.showpiece h2 em{color:#ffe2b0}
+.sp-name{margin:18px 0 6px;font:700 13px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ffd9cf}
+.sp-lede{font-size:18px;line-height:1.6;color:#ffeee8;max-width:32em}
+.sp-facts{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:8px;font-size:16px}
+.sp-facts li::before{content:"✦";color:#ffe2b0;margin-right:10px}
+.sp-buy{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.sp-price{font:800 34px/1 var(--serif);color:#fff}
+.sp-price s{font:500 18px var(--sans);color:#ffcfc6;margin-right:6px}
+.btn-gold-w{background:#fff;color:var(--red);box-shadow:0 3px 0 #6c1916;border-radius:6px;min-height:54px;padding:0 30px;font-size:16px}
+.btn-gold-w:hover{background:#ffe2b0;transform:translateY(-1px)}
+.showpiece .link-arrow{color:#fff}
+@media (max-width:860px){
+  .sp-grid{grid-template-columns:1fr}
+  .sp-pic{max-width:420px}
+}
+@media (max-width:560px){
+  .sp-weight{width:90px;height:90px;font-size:26px;right:-6px}
+  .sp-weight small{font-size:11px}
+  .sp-price{font-size:28px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
